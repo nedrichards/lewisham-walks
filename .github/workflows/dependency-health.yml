@@ -113,7 +113,8 @@ jobs:
         uses:
           docker://ghcr.io/flathub/flatpak-external-data-checker@sha256:1ebea5d5f44e5fe58ae6db0ce36808b263252092e1947e4e964aa00f03996c6a
         with:
-          args: --check-outdated /github/workspace/dependency-sources.json
+          # Available versions are reported here and handled by the updater job.
+          args: /github/workspace/dependency-sources.json
       - name: Preserve checked source inventory
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

@@ -1,6 +1,8 @@
 import json
+import re
 import unittest
 from pathlib import Path
+from string import Template
 
 from lewisham_walks import APP_ID
 
@@ -81,6 +83,26 @@ class DevelopmentManifestTests(unittest.TestCase):
                 self.assertEqual(
                     "5316878f7d6a2124d8d53bdd3a34b3656f1c2337b2082aa59ed667969c0bd8f4",
                     source["sha256"],
+                )
+
+    def test_protobuf_c_checker_resolves_release_archive_without_api(self):
+        release_page = (
+            '<include-fragment src="/protobuf-c/protobuf-c/releases/expanded_assets/v1.5.3">'
+            '</include-fragment>'
+        )
+        for filename in (f"{APP_ID}.json", f"{APP_ID}.Devel.json"):
+            with self.subTest(manifest=filename):
+                manifest = json.loads((REPOSITORY_ROOT / filename).read_text())
+                module = next(item for item in manifest["modules"] if item["name"] == "protobuf-c")
+                checker = module["sources"][0]["x-checker-data"]
+                self.assertEqual("html", checker["type"])
+                self.assertEqual(
+                    "https://github.com/protobuf-c/protobuf-c/releases/latest", checker["url"]
+                )
+                self.assertEqual(["1.5.3"], re.findall(checker["version-pattern"], release_page))
+                self.assertEqual(
+                    "https://github.com/protobuf-c/protobuf-c/releases/download/v1.5.3/protobuf-c-1.5.3.tar.gz",
+                    Template(checker["url-template"]).substitute(version="1.5.3"),
                 )
 
 
